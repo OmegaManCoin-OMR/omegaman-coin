@@ -152,6 +152,8 @@ struct Params {
 
     // !SCASH
     bool fPowRandomX{false};
+    /** OMR: initial block subsidy in base units (Bitcoin/Scash: 50 * COIN) */
+    int64_t nInitialSubsidy{50 * 100000000LL};
     uint32_t nRandomXEpochDuration;
 
     /** Used by the ASERT DAA */
