@@ -562,6 +562,36 @@ static CBlock CreateScashGenesisBlock(uint32_t nTime, uint32_t nNonce, uint32_t 
 }
 
 /**
+ * OmegaMan Coin (OMR) genesis block.
+ * Coinbase scriptSig carries the timestamp message; vout[0] is a 0-value OP_RETURN (no premine, fair launch);
+ * vout[1] permanently inscribes the founder's declaration in an OP_RETURN output.
+ */
+static CBlock CreateOMRGenesisBlock(uint32_t nTime, uint32_t nNonce, uint32_t nBits, int32_t nVersion)
+{
+    const char* pszTimestamp = "OmegaMan Coin (OMR) - Deut. 8:18 | Job 22:25";
+    const std::string declaration = "Yehovah the Father, Jesus Yeshua HaMashiach the Son, and the Ruach HaKodesh are one God! No Demon is Safe! Jesus Christ is Lord!";
+    CMutableTransaction txNew;
+    txNew.nVersion = 1;
+    txNew.vin.resize(1);
+    txNew.vout.resize(2);
+    txNew.vin[0].scriptSig = CScript() << 486604799 << CScriptNum(4) << std::vector<unsigned char>((const unsigned char*)pszTimestamp, (const unsigned char*)pszTimestamp + strlen(pszTimestamp));
+    txNew.vout[0].nValue = 0;
+    txNew.vout[0].scriptPubKey = CScript() << OP_RETURN;
+    txNew.vout[1].nValue = 0;
+    txNew.vout[1].scriptPubKey = CScript() << OP_RETURN << std::vector<unsigned char>(declaration.begin(), declaration.end());
+
+    CBlock genesis;
+    genesis.nTime    = nTime;
+    genesis.nBits    = nBits;
+    genesis.nNonce   = nNonce;
+    genesis.nVersion = nVersion;
+    genesis.vtx.push_back(MakeTransactionRef(std::move(txNew)));
+    genesis.hashPrevBlock.SetNull();
+    genesis.hashMerkleRoot = BlockMerkleRoot(genesis);
+    return genesis;
+}
+
+/**
  * Main network on which people trade goods and services.
  */
 class CScashMainParams : public CChainParams {
@@ -570,7 +600,7 @@ public:
         m_chain_type = ChainType::SCASHMAIN;
         consensus.signet_blocks = false;
         consensus.signet_challenge.clear();
-        consensus.nSubsidyHalvingInterval = 210000;
+        consensus.nSubsidyHalvingInterval = 1000000; // OMR: 35 OMR * 1,000,000 * 2 = 70,000,000 OMR max supply
         consensus.BIP34Height = 1; // Always active unless overridden
         consensus.BIP34Hash = uint256();
         consensus.BIP65Height = 1;  // Always active unless overridden
@@ -578,9 +608,9 @@ public:
         consensus.CSVHeight = 1;    // Always active unless overridden
         consensus.SegwitHeight = 0; // Always active unless overridden
         consensus.MinBIP9WarningHeight = 0;
-        consensus.powLimit = uint256S("00000fffff000000000000000000000000000000000000000000000000000000");
+        consensus.powLimit = uint256S("0000ffff00000000000000000000000000000000000000000000000000000000");
         consensus.nPowTargetTimespan = 14 * 24 * 60 * 60; // two weeks
-        consensus.nPowTargetSpacing = 10 * 60;
+        consensus.nPowTargetSpacing = 2 * 60; // OMR: 2-minute blocks
         consensus.fPowAllowMinDifficultyBlocks = false;
         consensus.fPowNoRetargeting = false;
         consensus.nRuleChangeActivationThreshold = 1815; // 90% of 2016
@@ -603,11 +633,11 @@ public:
         // difficulty is cut in half. Doubled if blocks are ahead of schedule.
         // Two days
         consensus.nASERTHalfLife = 2 * 24 * 60 * 60;
-        consensus.nASERTActivationHeight = 21000;
+        consensus.nASERTActivationHeight = 1; // OMR: ASERT from block 1, anchored at genesis
         consensus.asertAnchorParams = Consensus::Params::ASERTAnchor{
-            18144,        // anchor block height
-            0x1c7b9d90,   // anchor block nBits
-            1712987784,   // anchor block previous block timestamp
+            0,            // anchor block height (genesis)
+            0x1f00ffff,   // anchor block nBits (genesis nBits)
+            1797485088,   // anchor time (genesis nTime) -- NOTE: re-mine genesis/anchor time at mainnet launch
         };
 
         /**
@@ -615,44 +645,40 @@ public:
          * The characters are rarely used upper ASCII, not valid as UTF-8, and produce
          * a large 32-bit integer with any alignment.
          */
-        pchMessageStart[0] = 0xfa;
-        pchMessageStart[1] = 0xbf;
-        pchMessageStart[2] = 0xb5;
-        pchMessageStart[3] = 0xda;
-        nDefaultPort = 8343;
+        pchMessageStart[0] = 0xce;
+        pchMessageStart[1] = 0xa8;
+        pchMessageStart[2] = 0xd2;
+        pchMessageStart[3] = 0xf1;
+        nDefaultPort = 18330;
         nPruneAfterHeight = 100000;
         m_assumed_blockchain_size = 0;
         m_assumed_chain_state_size = 0;
 
         consensus.fPowRandomX = true;
+        consensus.nInitialSubsidy = 35 * COIN; // OMR: 35 OMR initial block reward
         consensus.nRandomXEpochDuration = 7 * 24 * 60 * 60;     // one week
-        genesis = CreateScashGenesisBlock(1708650456, 20076863, 0x1e0fffff, 1, 50 * COIN);
-        genesis.hashRandomX = uint256S("33c450e0152826e3a8948b01464cf9182344a1544b3ddcf6153dd04b62938d01");
+        genesis = CreateOMRGenesisBlock(1797485088, 108839, 0x1f00ffff, 1);
+        genesis.hashRandomX = uint256S("109dd6621a5fc79741978683afe111c6bad106886751809c0f4924285da7030c");
         consensus.hashGenesisBlock = GetHashOfScashGenesisBlock(genesis);
-        assert(consensus.hashGenesisBlock == uint256S("e3bf1597a568216022dbda6a0945f09b005d19f041e7158c3cbca9d4029ee82d"));
-        assert(genesis.hashMerkleRoot == uint256S("2f7b90fafd8247ee73d213d49699fcfe12a37c608f1d9d1c06f10e43cb6426c6"));
+        assert(consensus.hashGenesisBlock == uint256S("a89dc599e1649745968c7467dfeb0e45ea2536d5643fbbe0eab8af6004170be1"));
+        assert(genesis.hashMerkleRoot == uint256S("a5f7884a8bcf18f725684a803b4e53234f0a0a2ed9bfc4cf53d1ba727c9d995d"));
 
-        vFixedSeeds.clear();
-        vSeeds.clear();
+        vFixedSeeds = std::vector<uint8_t>(std::begin(chainparams_seed_omr_main), std::end(chainparams_seed_omr_main));
+        vSeeds.clear(); // OMR: no DNS seeds yet
 
-        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,0);
-        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,5);
-        base58Prefixes[SECRET_KEY] =     std::vector<unsigned char>(1,128);
+        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,115);
+        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,135);
+        base58Prefixes[SECRET_KEY] =     std::vector<unsigned char>(1,243);
         base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x88, 0xB2, 0x1E};
         base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x88, 0xAD, 0xE4};
 
-        bech32_hrp = "scash";
+        bech32_hrp = "omr";
 
         fDefaultConsistencyChecks = false;
         m_is_mockable_chain = false;
 
         checkpointData = {
             {
-                { 111, uint256S("8ae1c9355d55513c407c75fbfc5e10aea64654caaae0c94ccb16572cb0e04d17")},
-                { 488, uint256S("9b2583116dd317fee639fed59c698ef91afcd5ab78f4e5582d05b221105eeb00")},
-                { 1433, uint256S("d0c5d5f767374b2e514a7fcc3974e0506085e4260dc43d6b349dfcf5a6969fca")},
-                { 11111, uint256S("321992e4b3b1c13f9a8ae1aa9ce926e795c2f3dbedd3159f157150653683b583")},
-                { 19000, uint256S("6153ba28cc8d030277e308d12642a28ebc94eceb57f447e4ed0ad692b10d3de3")},
             }
         };
 
@@ -676,7 +702,7 @@ public:
         m_chain_type = ChainType::SCASHTESTNET;
         consensus.signet_blocks = false;
         consensus.signet_challenge.clear();
-        consensus.nSubsidyHalvingInterval = 210000;
+        consensus.nSubsidyHalvingInterval = 1000000;
         consensus.BIP34Height = 1; // Always active unless overridden
         consensus.BIP34Hash = uint256();
         consensus.BIP65Height = 1;  // Always active unless overridden
@@ -684,9 +710,9 @@ public:
         consensus.CSVHeight = 1;    // Always active unless overridden
         consensus.SegwitHeight = 0; // Always active unless overridden
         consensus.MinBIP9WarningHeight = 0;
-        consensus.powLimit = uint256S("00007fffff000000000000000000000000000000000000000000000000000000");
+        consensus.powLimit = uint256S("000fffff00000000000000000000000000000000000000000000000000000000");
         consensus.nPowTargetTimespan = 14 * 24 * 60 * 60; // two weeks
-        consensus.nPowTargetSpacing = 10 * 60;
+        consensus.nPowTargetSpacing = 2 * 60; // OMR: 2-minute blocks
         consensus.fPowAllowMinDifficultyBlocks = true;
         consensus.fPowNoRetargeting = false;
         consensus.nRuleChangeActivationThreshold = 1512; // 75% for testchains
@@ -710,41 +736,41 @@ public:
         // difficulty is cut in half. Doubled if blocks are ahead of schedule.
         // Two days
         consensus.nASERTHalfLife = 2 * 24 * 60 * 60;
-        consensus.nASERTActivationHeight = 301;
+        consensus.nASERTActivationHeight = 1; // OMR: ASERT from block 1, anchored at genesis
         consensus.asertAnchorParams = Consensus::Params::ASERTAnchor{
-            280,          // anchor block height
-            0x1e7fffff,   // anchor block nBits
-            1714191827,   // anchor block previous block timestamp
+            0,            // anchor block height (genesis)
+            0x1f0fffff,   // anchor block nBits (genesis nBits)
+            1797485044,   // anchor time (genesis nTime)
         };
 
-        pchMessageStart[0] = 0x0c;
-        pchMessageStart[1] = 0x12;
-        pchMessageStart[2] = 0x0a;
-        pchMessageStart[3] = 0x08;
-        nDefaultPort = 18343;
+        pchMessageStart[0] = 0x9c;
+        pchMessageStart[1] = 0xe3;
+        pchMessageStart[2] = 0xb7;
+        pchMessageStart[3] = 0xa5;
+        nDefaultPort = 28330;
         nPruneAfterHeight = 1000;
         m_assumed_blockchain_size = 0;
         m_assumed_chain_state_size = 0;
 
         consensus.fPowRandomX = true;
+        consensus.nInitialSubsidy = 35 * COIN; // OMR: 35 OMR initial block reward
         consensus.nRandomXEpochDuration = 7 * 24 * 60 * 60;     // one week
-        genesis = CreateGenesisBlock(1296688602, 6107, 0x1e7fffff, 1, 50 * COIN);
-        genesis.hashRandomX = uint256S("e848dddfb604a4b1783c8a38b6db5179ccd6911331f2be18bfec02522d95af86");
-        consensus.hashGenesisBlock = genesis.GetHash();
+        genesis = CreateOMRGenesisBlock(1797485044, 2841, 0x1f0fffff, 1);
+        genesis.hashRandomX = uint256S("c0887cb274521035b1391472896dc40f82a9e27012991da4ff9e3d1134b2160b");
         consensus.hashGenesisBlock = GetHashOfScashGenesisBlock(genesis);
-        assert(consensus.hashGenesisBlock == uint256S("0e3ba94819749c208e2526d9b829e0dba109f1bce4e62600c0fc556294f24c82"));
-        assert(genesis.hashMerkleRoot == uint256S("4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"));
+        assert(consensus.hashGenesisBlock == uint256S("79003e44eb35e28228e78e36b8e5bca32db5449c13218f8e8e7256df5d6b4814"));
+        assert(genesis.hashMerkleRoot == uint256S("a5f7884a8bcf18f725684a803b4e53234f0a0a2ed9bfc4cf53d1ba727c9d995d"));
 
-        vFixedSeeds.clear();
+        vFixedSeeds = std::vector<uint8_t>(std::begin(chainparams_seed_omr_test), std::end(chainparams_seed_omr_test));
         vSeeds.clear();
 
-        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,111);
-        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,196);
-        base58Prefixes[SECRET_KEY] =     std::vector<unsigned char>(1,239);
+        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,65);
+        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,127);
+        base58Prefixes[SECRET_KEY] =     std::vector<unsigned char>(1,193);
         base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x35, 0x87, 0xCF};
         base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x35, 0x83, 0x94};
 
-        bech32_hrp = "tscash";
+        bech32_hrp = "tomr";
 
         fDefaultConsistencyChecks = false;
         m_is_mockable_chain = false;
@@ -785,7 +811,7 @@ public:
         consensus.MinBIP9WarningHeight = 0;
         consensus.powLimit = uint256S("7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
         consensus.nPowTargetTimespan = 14 * 24 * 60 * 60; // two weeks
-        consensus.nPowTargetSpacing = 10 * 60;
+        consensus.nPowTargetSpacing = 2 * 60; // OMR: 2-minute blocks
         consensus.fPowAllowMinDifficultyBlocks = true;
         consensus.fPowNoRetargeting = true;
         consensus.nRuleChangeActivationThreshold = 108; // 75% for testchains
@@ -804,11 +830,11 @@ public:
         consensus.nMinimumChainWork = uint256{};
         consensus.defaultAssumeValid = uint256{};
 
-        pchMessageStart[0] = 0xfb;
-        pchMessageStart[1] = 0xc0;
-        pchMessageStart[2] = 0xb6;
-        pchMessageStart[3] = 0xdb;
-        nDefaultPort = 18454;
+        pchMessageStart[0] = 0xe7;
+        pchMessageStart[1] = 0xb1;
+        pchMessageStart[2] = 0xc9;
+        pchMessageStart[3] = 0xd3;
+        nDefaultPort = 38330;
         nPruneAfterHeight = opts.fastprune ? 100 : 1000;
         m_assumed_blockchain_size = 0;
         m_assumed_chain_state_size = 0;
@@ -840,12 +866,13 @@ public:
         }
 
         consensus.fPowRandomX = true;
+        consensus.nInitialSubsidy = 35 * COIN; // OMR: 35 OMR initial block reward
         consensus.nRandomXEpochDuration = 24 * 60 * 60;     // one day
-        genesis = CreateGenesisBlock(1296688602, 1, 0x207fffff, 1, 50 * COIN);
-        genesis.hashRandomX = uint256S("0x177a9deba97f0dae00a6bf55e03671ec6bce7051d6a5054db49237598b803f93");
+        genesis = CreateOMRGenesisBlock(1797485044, 0, 0x207fffff, 1);
+        genesis.hashRandomX = uint256S("d1aee74b9bfc327fa06cff9013c006a0a9e68e8e40222b0efee2df094fe24403");
         consensus.hashGenesisBlock = GetHashOfScashGenesisBlock(genesis);
-        assert(consensus.hashGenesisBlock == uint256S("f44d4e3a27c9c0dbd8c6c2596950c782a99ad33f749d296d2a0ab3af84b4cb86"));
-        assert(genesis.hashMerkleRoot == uint256S("4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"));
+        assert(consensus.hashGenesisBlock == uint256S("67e6644f5ceba433ace7daf179574480a60ed30fbce24b82b39dbf3e00446da6"));
+        assert(genesis.hashMerkleRoot == uint256S("a5f7884a8bcf18f725684a803b4e53234f0a0a2ed9bfc4cf53d1ba727c9d995d"));
 
         vFixedSeeds.clear(); //!< Regtest mode doesn't have any fixed seeds.
         vSeeds.clear();
@@ -866,13 +893,13 @@ public:
             0
         };
 
-        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,111);
-        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,196);
-        base58Prefixes[SECRET_KEY] =     std::vector<unsigned char>(1,239);
+        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,65);
+        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,127);
+        base58Prefixes[SECRET_KEY] =     std::vector<unsigned char>(1,193);
         base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x35, 0x87, 0xCF};
         base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x35, 0x83, 0x94};
 
-        bech32_hrp = "rscash";
+        bech32_hrp = "romr";
     }
 };
 

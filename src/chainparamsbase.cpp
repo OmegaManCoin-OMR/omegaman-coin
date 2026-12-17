@@ -15,10 +15,10 @@
 void SetupChainParamsBaseOptions(ArgsManager& argsman)
 {
 // !SCASH
-    argsman.AddArg("-chain=<chain>", "Use the chain <chain> (default: main). Allowed values: scash, scashtestnet, scashregtest, main, test, signet, regtest", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
-    argsman.AddArg("-scashregtest", "Enter scash regression test mode. Equivalent to -chain=scashregtest.", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
-    argsman.AddArg("-scashtestnet", "Use the scash test chain. Equivalent to -chain=scashtestnet.", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
-    argsman.AddArg("-scash", "Use the scash chain. Equivalent to -chain=scash.", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
+    argsman.AddArg("-chain=<chain>", "Use the chain <chain> (default: main). Allowed values: omr, omrtestnet, omrregtest, main, test, signet, regtest", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
+    argsman.AddArg("-omrregtest", "Enter OmegaMan Coin regression test mode. Equivalent to -chain=omrregtest.", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
+    argsman.AddArg("-omrtestnet", "Use the OmegaMan Coin test chain. Equivalent to -chain=omrtestnet.", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
+    argsman.AddArg("-omr", "Use the OmegaMan Coin (OMR) main chain. Equivalent to -chain=omr.", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
 // !SCASH END
     argsman.AddArg("-regtest", "Enter regression test mode, which uses a special chain in which blocks can be solved instantly. "
                  "This is intended for regression testing tools and app development. Equivalent to -chain=regtest.", ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::CHAINPARAMS);
@@ -55,11 +55,11 @@ std::unique_ptr<CBaseChainParams> CreateBaseChainParams(const ChainType chain)
     case ChainType::REGTEST:
         return std::make_unique<CBaseChainParams>("btcregtest", 18443, 18445);
     case ChainType::SCASHMAIN:
-        return std::make_unique<CBaseChainParams>("scash", 8342, 8344);
+        return std::make_unique<CBaseChainParams>("omr", 18331, 18332);
     case ChainType::SCASHTESTNET:
-        return std::make_unique<CBaseChainParams>("scashtestnet", 18342, 18344);
+        return std::make_unique<CBaseChainParams>("omrtestnet", 28331, 28332);
     case ChainType::SCASHREGTEST:
-        return std::make_unique<CBaseChainParams>("scashregtest", 18453, 18455);
+        return std::make_unique<CBaseChainParams>("omrregtest", 38331, 38332);
     // !SCASH END
     }
     assert(false);

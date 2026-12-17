@@ -36,7 +36,7 @@
 #include <utility>
 #include <variant>
 
-const char * const BITCOIN_CONF_FILENAME = "scash.conf";
+const char * const BITCOIN_CONF_FILENAME = "omegaman.conf";
 const char * const BITCOIN_SETTINGS_FILENAME = "settings.json";
 
 ArgsManager gArgs;
@@ -193,7 +193,7 @@ bool ArgsManager::ParseParameters(int argc, const char* const argv[], std::strin
 
     // !SCASH
     std::string filename = ToLower(fs::PathFromString(argv[0]).lexically_normal().filename().string());
-    fExecutableNamedScash = filename.find("scash") != std::string::npos;
+    fExecutableNamedScash = filename.find("scash") != std::string::npos || filename.find("omegaman") != std::string::npos;
     // !SCASH END
 
     for (int i = 1; i < argc; i++) {
@@ -707,7 +707,7 @@ fs::path GetDefaultDataDir()
 #ifdef WIN32
     // Windows
     // !SCASH
-    return GetSpecialFolderPath(CSIDL_APPDATA) / "Scash";
+    return GetSpecialFolderPath(CSIDL_APPDATA) / "OmegaManCoin";
     // !SCASH END
 #else
     fs::path pathRet;
@@ -719,12 +719,12 @@ fs::path GetDefaultDataDir()
 #ifdef MAC_OSX
     // macOS
     // !SCASH
-    return pathRet / "Library/Application Support/Scash";
+    return pathRet / "Library/Application Support/OmegaManCoin";
     // !SCASH END
 #else
     // Unix-like
     // !SCASH
-    return pathRet / ".scash";
+    return pathRet / ".omegamancoin";
     // !SCASH END
 #endif
 #endif
@@ -792,12 +792,12 @@ std::variant<ChainType, std::string> ArgsManager::GetChainArg() const
     if (fTestNet) return ChainType::TESTNET;
 
     // !SCASH
-    const bool fScashMain = get_net("-scash");
-    const bool fScashRegTest = get_net("-scashregtest");
-    const bool fScashTestnet = get_net("-scashtestnet");
+    const bool fScashMain = get_net("-omr");
+    const bool fScashRegTest = get_net("-omrregtest");
+    const bool fScashTestnet = get_net("-omrtestnet");
 
     if ((int)chain_arg.has_value() + (int)fScashMain + (int)fScashTestnet + (int)fScashRegTest + (int)fRegTest + (int)fSigNet + (int)fTestNet > 1) {
-        throw std::runtime_error("Invalid combination of -scash, -scashregtest, -scashtestnet, -regtest, -signet, -testnet and -chain. Can use at most one.");
+        throw std::runtime_error("Invalid combination of -omr, -omrregtest, -omrtestnet, -regtest, -signet, -testnet and -chain. Can use at most one.");
     }
 
     if (fScashMain) return ChainType::SCASHMAIN;

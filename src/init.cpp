@@ -159,7 +159,7 @@ static const char* DEFAULT_ASMAP_FILENAME="ip_asn.map";
  * The PID file facilities.
  */
 // !SCASH
-static const char* BITCOIN_PID_FILENAME = "scashd.pid";
+static const char* BITCOIN_PID_FILENAME = "omegamand.pid";
 // !SCASH END
 /**
  * True if this process has created a PID file.

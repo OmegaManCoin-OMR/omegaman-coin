@@ -22,11 +22,11 @@ std::string ChainTypeToString(ChainType chain)
         return "regtest";
     // !SCASH
     case ChainType::SCASHMAIN:
-        return "scash";
+        return "omr";
     case ChainType::SCASHTESTNET:
-        return "scashtestnet";
+        return "omrtestnet";
     case ChainType::SCASHREGTEST:
-        return "scashregtest";
+        return "omrregtest";
     // !SCASH END
     }
     assert(false);
@@ -43,11 +43,11 @@ std::optional<ChainType> ChainTypeFromString(std::string_view chain)
     } else if (chain == "regtest") {
         return ChainType::REGTEST;
     // !SCASH
-    } else if (chain == "scash") {
+    } else if (chain == "omr") {
         return ChainType::SCASHMAIN;
-    } else if (chain == "scashtestnet") {
+    } else if (chain == "omrtestnet") {
         return ChainType::SCASHTESTNET;
-    } else if (chain == "scashregtest") {
+    } else if (chain == "omrregtest") {
         return ChainType::SCASHREGTEST;
     // !SCASH END
     } else {

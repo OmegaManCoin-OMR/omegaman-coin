@@ -22,7 +22,7 @@
  * target servers or GUI users specifically.
  */
 // !SCASH
-const std::string CLIENT_NAME("Scash");
+const std::string CLIENT_NAME("OmegaManCoin");
 // !SCASH END
 
 #ifdef HAVE_BUILD_INFO
