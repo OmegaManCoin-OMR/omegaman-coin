@@ -1,78 +1,116 @@
-Bitcoin Core integration/staging tree
-=====================================
+# OmegaMan Coin™ (OMR)
 
-https://bitcoincore.org
+OmegaMan Coin™ (OMR) is a fair-launch, CPU-mineable cryptocurrency. This
+repository contains the OmegaMan Coin™ core node software (`omegamand`) and
+command-line tools.
 
-For an immediately usable, binary version of the Bitcoin Core software, see
-https://bitcoincore.org/en/download/.
+> **Public testnet only.** The network currently running is the public
+> OmegaMan Coin™ testnet. **Testnet coins have no monetary value.**
 
-What is Bitcoin Core?
----------------------
+## Overview
 
-Bitcoin Core connects to the Bitcoin peer-to-peer network to download and fully
-validate blocks and transactions. It also includes a wallet and graphical user
-interface, which can be optionally built.
+| Parameter | Value |
+|---|---|
+| Proof of work | RandomX (CPU), with OmegaMan Coin™ parameters |
+| Difficulty adjustment | ASERT (aserti3-2d), active from block 1 |
+| Initial block reward | 35 OMR |
+| Target block time | 120 seconds (2 minutes) |
+| Halving interval | every 1,000,000 blocks |
+| Maximum supply | 70,000,000 OMR |
+| Coinbase maturity | 100 blocks |
+| Launch | Fair launch: 0% premine, 0% ICO, 0% dev fee |
+| Testnet P2P port | 28330 |
+| Testnet RPC port | 28331 |
 
-Further information about Bitcoin Core is available in the [doc folder](/doc).
+### Proof of work
 
-License
--------
+OmegaMan Coin™ uses the RandomX proof-of-work algorithm, which is designed for
+general-purpose CPUs. It uses its own RandomX parameters: the Argon2d salt
+`OmegaManCoin-OMR-RandomX-2026` and the epoch seed string
+`OmegaManCoin/RandomX/Epoch/%d`. Difficulty is adjusted on every block with the
+ASERT algorithm (aserti3-2d), anchored at the genesis block.
 
-Bitcoin Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
-information or see https://opensource.org/licenses/MIT.
+### Fair launch
 
-Development Process
--------------------
+Every OMR is created through mining. The genesis block pays no spendable
+reward: its first output is a 0-value OP_RETURN, so there is no premine. There
+was no ICO or token sale, and there is no developer fee or founder reward.
 
-The `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be
-completely stable. [Tags](https://github.com/bitcoin/bitcoin/tags) are created
-regularly from release branches to indicate new official, stable release versions of Bitcoin Core.
+### Genesis block (testnet)
 
-The https://github.com/bitcoin-core/gui repository is used exclusively for the
-development of the GUI. Its master branch is identical in all monotree
-repositories. Release branches and tags do not exist, so please do not fork
-that repository unless it is for development reasons.
+- Block hash: `79003e44eb35e28228e78e36b8e5bca32db5449c13218f8e8e7256df5d6b4814`
+- Timestamp message: `OmegaMan Coin (OMR) - Deut. 8:18 | Job 22:25`
 
-The contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)
-and useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).
+### Relay policy
 
-Testing
--------
+Standard OP_RETURN data carrier outputs (up to 83 bytes) are relayed and mined
+by default, so that HTLC-style atomic swap transactions can be used. This is a
+relay policy only; consensus rules are unchanged.
 
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test on short notice. Please be patient and help out by testing
-other people's pull requests, and remember this is a security-critical project where any mistake might cost people
-lots of money.
+## Building
 
-### Automated Testing
+OmegaMan Coin™ is built the same way as Scash and Bitcoin Core. Like Scash, it
+needs the `depends` system, which builds RandomX 1.2.1 with the OmegaMan Coin™
+parameters (`depends/patches/randomx/custom_configuration.patch`).
 
-Developers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to
-submit new unit tests for old code. Unit tests can be compiled and run
-(assuming they weren't disabled in configure) with: `make check`. Further details on running
-and extending unit tests can be found in [/src/test/README.md](/src/test/README.md).
+On Ubuntu or Debian, install the build tools:
 
-There are also [regression and integration tests](/test), written
-in Python.
-These tests can be run (if the [test dependencies](/test) are installed) with: `test/functional/test_runner.py`
+```bash
+sudo apt update
+sudo apt install build-essential libtool autotools-dev automake pkg-config bsdmainutils curl git cmake bison
+```
 
-The CI (Continuous Integration) systems make sure that every pull request is built for Windows, Linux, and macOS,
-and that unit/sanity tests are run automatically.
+Then build the node without the GUI:
 
-### Manual Quality Assurance (QA) Testing
+```bash
+./autogen.sh
+make -C depends NO_QT=1
+./configure --without-gui --prefix=$PWD/depends/x86_64-pc-linux-gnu
+make -j$(nproc)
+```
 
-Changes should be tested by somebody other than the developer who wrote the
-code. This is especially important for large or high-risk changes. It is useful
-to add a test plan to the pull request description if testing the changes is
-not straightforward.
+The programs are written to `src/` (`src/bitcoind` is the node,
+`src/bitcoin-cli` is the command-line client). The official release packages
+install them as `omegamand` and `omegaman-cli`.
 
-Translations
-------------
+For full dependency lists and other platforms, see
+[doc/build-unix.md](doc/build-unix.md), [doc/build-scash.md](doc/build-scash.md)
+and the other guides in [doc/](doc/).
 
-Changes to translations as well as new translations can be submitted to
-[Bitcoin Core's Transifex page](https://www.transifex.com/bitcoin/bitcoin/).
+## Running on the testnet
 
-Translations are periodically pulled from Transifex and merged into the git repository. See the
-[translation process](doc/translation_process.md) for details on how this works.
+```bash
+src/bitcoind -omrtestnet -daemon
+src/bitcoin-cli -omrtestnet getblockchaininfo
+src/bitcoin-cli -omrtestnet stop
+```
 
-**Important**: We do not accept translation changes as GitHub pull requests because the next
-pull from Transifex would automatically overwrite them again.
+The default data directory is `~/.omegamancoin`, and the configuration file is
+`omegaman.conf`. `chain=omrtestnet` in the configuration file selects the
+testnet as well. Only open the P2P port 28330 to the internet; keep the RPC
+port 28331 private to your own computer.
+
+## Links
+
+- Website: https://omegamancoin.com
+- Block explorer: https://explorer.omegamancoin.com
+- Mining pool: https://pool.omegamancoin.com
+- Downloads: https://downloads.omegamancoin.com
+- Bitcointalk announcement: https://bitcointalk.org/index.php?topic=5604462.0
+
+## License
+
+OmegaMan Coin™ is released under the MIT License. See [COPYING](COPYING).
+
+## Credits
+
+- [Scash](https://github.com/scashnetwork/scash): OmegaMan Coin™ is based on
+  Scash v2.0.0 (`scash_v2.0.0-narnia-core-27.0.0`), which brought RandomX CPU
+  mining to the Bitcoin Core codebase.
+- [Bitcoin Core](https://bitcoincore.org): the foundation of Scash and of
+  OmegaMan Coin™.
+- [RandomX](https://github.com/tevador/RandomX): the proof-of-work algorithm,
+  released under the BSD-3-Clause license. See
+  [LICENSE-RandomX.txt](LICENSE-RandomX.txt).
+- [ASERT](https://reference.cash/protocol/forks/2020-11-15-asert): the
+  aserti3-2d difficulty adjustment algorithm.
