@@ -66,7 +66,7 @@ static constexpr unsigned int DEFAULT_DESCENDANT_LIMIT{25};
 static constexpr unsigned int DEFAULT_DESCENDANT_SIZE_LIMIT_KVB{101};
 /** Default for -datacarrier */
 // !SCASH
-static const bool DEFAULT_ACCEPT_DATACARRIER = false;
+static const bool DEFAULT_ACCEPT_DATACARRIER = true; // OMR: enable standard 83-byte OP_RETURN for DEX HTLC atomic swaps
 /** Default for -suspiciousreorgdepth, number of blocks */
 static constexpr unsigned int DEFAULT_SUSPICIOUS_REORG_DEPTH = COINBASE_MATURITY;
 // !SCASH END

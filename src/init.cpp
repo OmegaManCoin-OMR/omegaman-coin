@@ -1080,9 +1080,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
         if (args.GetBoolArg("-mempoolfullrbf", DEFAULT_MEMPOOL_FULL_RBF)) {
             return InitError(Untranslated("RBF is not supported."));
         }
-        if (args.GetBoolArg("-datacarrier", DEFAULT_ACCEPT_DATACARRIER)) {
-            return InitError(Untranslated("Data carrier is not supported."));
-        }
+        // OMR: allow standard OP_RETURN (-datacarrier, max 83 bytes) for Komodo/DEX HTLC atomic swaps.
         if (args.GetIntArg("-randomxvmcachesize", DEFAULT_RANDOMX_VM_CACHE_SIZE) <= 0) {
             return InitError(Untranslated("randomxvmcachesize must be a positive integer."));
         }
